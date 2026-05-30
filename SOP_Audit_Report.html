@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP Audit Report — Group Reservation Approval</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+
+  :root {
+    --ink: #1a1917;
+    --ink-soft: #5a5855;
+    --ink-faint: #9a9895;
+    --paper: #f7f5f0;
+    --paper-alt: #efede8;
+    --rule: #d8d5ce;
+    --blue: #1a4f82;
+    --blue-light: #e8f0f9;
+    --amber: #854f04;
+    --amber-light: #fdf3e3;
+    --red: #8c2020;
+    --red-light: #fdecea;
+    --green: #1e5c32;
+    --green-light: #eaf4ec;
+    --accent: #c0392b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--paper);
+    padding: 0;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 48px 80px;
+  }
+
+  /* ── HEADER ── */
+  .doc-header {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 24px;
+    margin-bottom: 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .doc-header-left {}
+  .doc-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .doc-title {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .doc-subtitle {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .doc-meta {
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-faint);
+    line-height: 1.8;
+    white-space: nowrap;
+  }
+
+  /* ── SUMMARY BAR ── */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+  .summary-cell {
+    background: var(--paper);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .summary-cell:first-child { background: var(--ink); }
+  .summary-cell:first-child .sc-num { color: var(--paper); }
+  .summary-cell:first-child .sc-label { color: var(--paper-alt); }
+  .sc-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .sc-label {
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.3;
+  }
+  .sc-num.blue { color: var(--blue); }
+  .sc-num.amber { color: var(--amber); }
+  .sc-num.green { color: var(--green); }
+
+  /* ── SECTION HEADING ── */
+  .section {
+    margin-bottom: 44px;
+  }
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--paper);
+    background: var(--ink);
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .section-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  /* ── ISSUE CARD ── */
+  .issue-card {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    background: white;
+  }
+  .issue-card:last-child { margin-bottom: 0; }
+
+  .issue-header {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+  .issue-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: white;
+    background: var(--ink);
+  }
+  .issue-header-content {
+    padding: 14px 18px;
+    flex: 1;
+  }
+  .issue-location {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+  .issue-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .issue-body {
+    padding: 0 18px 16px 62px;
+  }
+  .issue-finding {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin-bottom: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--paper-alt);
+  }
+  .fix-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fix-label::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    background: var(--green);
+  }
+  .fix-text {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.6;
+    background: var(--green-light);
+    border-left: 3px solid var(--green);
+    padding: 10px 14px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* severity dot variants */
+  .sev-high .issue-marker { background: var(--red); }
+  .sev-med .issue-marker { background: var(--amber); }
+  .sev-low .issue-marker { background: var(--blue); }
+  .sev-info .issue-marker { background: var(--ink-soft); }
+
+  .sev-badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+  .badge-high { background: var(--red-light); color: var(--red); }
+  .badge-med { background: var(--amber-light); color: var(--amber); }
+  .badge-low { background: var(--blue-light); color: var(--blue); }
+  .badge-info { background: var(--paper-alt); color: var(--ink-soft); }
+
+  /* ── QUOTE FROM SOP ── */
+  .sop-quote {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    background: var(--paper-alt);
+    border-left: 3px solid var(--rule);
+    padding: 8px 12px;
+    border-radius: 0 4px 4px 0;
+    margin: 8px 0 12px;
+    line-height: 1.6;
+  }
+  .sop-ref {
+    font-size: 10px;
+    color: var(--ink-faint);
+    margin-bottom: 2px;
+  }
+
+  /* ── CLOSING ── */
+  .closing-note {
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin-top: 40px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  .closing-note strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .priority-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 12px;
+  }
+  .priority-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+    text-align: left;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper-alt);
+  }
+  .priority-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--paper-alt);
+    vertical-align: top;
+  }
+  .priority-table tr:last-child td { border-bottom: none; }
+  .mono { font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+
+  @media print {
+    body { background: white; }
+    .page { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <div class="doc-header-left">
+      <div class="doc-tag">Internal Audit Finding</div>
+      <div class="doc-title">SOP Review — Group Reservation Approval</div>
+      <div class="doc-subtitle">Document: SOP-RES-001 v1.0 &nbsp;·&nbsp; Reviewed against 4 audit criteria</div>
+    </div>
+    <div class="doc-meta">
+      Date: 30 May 2026<br>
+      Reviewer: Process Audit<br>
+      Status: For Action
+    </div>
+  </div>
+
+  <!-- SUMMARY BAR -->
+  <div class="summary-bar">
+    <div class="summary-cell">
+      <div class="sc-num">13</div>
+      <div class="sc-label">Total issues identified</div>
+    </div>
+    <div class="summary-cell">
+      <div class="sc-num red" style="color:var(--red)">4</div>
+      <div class="sc-label">High — fix before go-live</div>
+    </div>
+    <div class="summary-cell">
+      <div class="sc-num amber" style="color:var(--amber)">6</div>
+      <div class="sc-label">Medium — fix in v1.1</div>
+    </div>
+    <div class="summary-cell">
+      <div class="sc-num" style="color:var(--blue)">3</div>
+      <div class="sc-label">Low — guidance additions</div>
+    </div>
+  </div>
+
+  <!-- SECTION A -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">A</span>
+      <span class="section-title">Steps with no clear owner</span>
+    </div>
+    <p class="section-desc">Steps where the SOP names a role but does not assign a named individual, or where ownership transfers without a handoff mechanism being defined.</p>
+
+    <!-- A1 -->
+    <div class="issue-card sev-high">
+      <div class="issue-header">
+        <div class="issue-marker">A1</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 4 · Step 3a–3e</div>
+          <div class="issue-title">
+            "Request More Information" has no owner, no output, and no SLA
+            <span class="sev-badge badge-high">High</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          Every approval step says the approver can choose "Approve, Reject, or Request More Information" — but the SOP defines nothing after that third option. Who contacts the guest? Through which channel? What happens to the request in Make while waiting? How long can it sit? A new team member reading this hits a wall immediately.
+        </div>
+        <div class="sop-ref">Quoted from SOP Step 3 preamble:</div>
+        <div class="sop-quote">"The designated approver reviews the request and makes one of three decisions: Approve, Reject, or Request More Information."</div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Add a Step 3f: "Request More Information." Define: owner (Reservation Clerk contacts guest), channel (email from reservations@hotel.com), output (Make status updated to 'Pending Info'), SLA (guest has 48 business hours to respond), and what happens if no response (request auto-closes with reason code RC-04). This is a full sub-process, not a one-liner.</div>
+      </div>
+    </div>
+
+    <!-- A2 -->
+    <div class="issue-card sev-high">
+      <div class="issue-header">
+        <div class="issue-marker">A2</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 4 · Step 4 — 51+ branch</div>
+          <div class="issue-title">
+            Custom proposal for 51+ guests: "approver reviews" — which approver?
+            <span class="sev-badge badge-high">High</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          The standard template says the Clerk prepares it and the approver reviews it. But for 51+ guests, the GM may have approved while the Asst. Manager was the actual fallback. The word "approver" is ambiguous here — it could mean either. In an escalation scenario, two people might both believe the other is reviewing the proposal.
+        </div>
+        <div class="sop-ref">Quoted from SOP Step 4:</div>
+        <div class="sop-quote">"For 51+ guest bookings, the Clerk prepares a custom proposal instead of the standard template. The approver reviews the proposal before it is sent."</div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Replace "the approver" with an explicit rule: "The person who gave final approval — whether the General Manager or the Assistant Hotel Manager acting as fallback — reviews the custom proposal before it is sent. Make routes the draft to the correct person based on who approved in Step 3e."</div>
+      </div>
+    </div>
+
+    <!-- A3 -->
+    <div class="issue-card sev-med">
+      <div class="issue-header">
+        <div class="issue-marker">A3</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 5 · SLA Table — "If Breached" column</div>
+          <div class="issue-title">
+            "Chief of Reservations is notified" — notified by whom, and then what?
+            <span class="sev-badge badge-med">Medium</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          Two SLA breach rows say "Chief of Reservations is notified" — for the confirmation email SLA and the decline email SLA. The SOP does not say who sends the notification, what it contains, or what action the Chief is expected to take after receiving it. There is no escalation outcome defined.
+        </div>
+        <div class="sop-ref">Quoted from SOP Section 5 SLA table:</div>
+        <div class="sop-quote">"Confirmation must be sent within 2 business hours of approval being finalised." / "If Breached: Chief of Reservations is notified."</div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Expand both breach actions to: "Make sends an automated alert to the Chief of Reservations. The Chief must either send the email themselves or reassign to another available Clerk within 1 business hour. If unresolved after 1 further hour, Make escalates to the Assistant Hotel Manager."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION B -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">B</span>
+      <span class="section-title">Steps that depend on someone remembering to act</span>
+    </div>
+    <p class="section-desc">Steps where a human must take initiative without a system trigger, reminder, or timeout — creating silent failure risk.</p>
+
+    <!-- B1 -->
+    <div class="issue-card sev-high">
+      <div class="issue-header">
+        <div class="issue-marker">B1</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 2.1 — Cover Arrangements</div>
+          <div class="issue-title">
+            "Mark unavailable in Make" — no process defined for how or when this happens
+            <span class="sev-badge badge-high">High</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          The cover arrangements table relies on roles being "marked unavailable" in Make before a request arrives, so that automatic rerouting works. But the SOP never says who marks a role as unavailable, when (before leave starts? morning of?), or what happens if they forget. If a Clerk goes off sick without marking themselves unavailable, Make routes to them and the request sits unacted on.
+        </div>
+        <div class="sop-ref">Quoted from SOP Section 2.1:</div>
+        <div class="sop-quote">"Make routes escalations to Asst. Hotel Manager automatically if Chief is marked unavailable."</div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Add a new Section 2.2: "Absence Notification Protocol." Define: (1) Planned absence — role owner updates their Make availability status at least 2 hours before their shift ends on the last working day. (2) Unplanned absence — the person's line manager updates Make availability by 09:00 on the day. (3) Make sends a daily digest at 08:00 listing any pending requests with no active approver. This removes the dependency on memory entirely.</div>
+      </div>
+    </div>
+
+    <!-- B2 -->
+    <div class="issue-card sev-med">
+      <div class="issue-header">
+        <div class="issue-marker">B2</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 4 · Step 3d — 31–50 guests</div>
+          <div class="issue-title">
+            "Asst. Manager is flagged for follow-up" — follow-up is manual and undefined
+            <span class="sev-badge badge-med">Medium</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          When a department fails to acknowledge within 4 hours after a reminder, the SOP says the request is logged as 'unacknowledged' and the Asst. Manager "is flagged for follow-up." There is no defined action, no deadline, and no owner for that follow-up. In practice, flags without deadlines are never acted on.
+        </div>
+        <div class="sop-ref">Quoted from SOP Step 3d:</div>
+        <div class="sop-quote">"If still no acknowledgement: the request is logged as 'unacknowledged' and proceeds. The Asst. Manager is flagged for follow-up."</div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Replace with: "Make sends the Asst. Manager a follow-up task: contact the non-responding department head directly within 1 business day and confirm acknowledgement verbally or by email. The Asst. Manager logs the outcome in the Notes column of the Google Sheet. Repeated non-responses from the same department are escalated to the General Manager monthly as part of the SLA breach report."</div>
+      </div>
+    </div>
+
+    <!-- B3 -->
+    <div class="issue-card sev-med">
+      <div class="issue-header">
+        <div class="issue-marker">B3</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 7.2 — Review Schedule</div>
+          <div class="issue-title">
+            Annual review has no trigger, no named reviewer, and no escalation
+            <span class="sev-badge badge-med">Medium</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          The review schedule says the SOP must be reviewed every 12 months by the Chief of Reservations. There is no mechanism that prompts this — no calendar entry, no Make reminder, no consequence for missing the deadline. The next review date is listed as 30 May 2027 but nothing will remind the Chief on that date.
+        </div>
+        <div class="sop-ref">Quoted from SOP Section 7.2:</div>
+        <div class="sop-quote">"Every 12 months from the effective date, by the Chief of Reservations."</div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Add a Make automation: on 1 May 2027 (30 days before the review due date), Make sends a reminder to the Chief of Reservations and the General Manager with a link to this document, the review checklist, and the version history. If no updated version is submitted by 30 May 2027, Make escalates to the General Manager. This costs one Make scenario and ensures the review never silently lapses.</div>
+      </div>
+    </div>
+
+    <!-- B4 -->
+    <div class="issue-card sev-med">
+      <div class="issue-header">
+        <div class="issue-marker">B4</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 6.2 — Audit Access</div>
+          <div class="issue-title">
+            Granting external auditor access is a manual, undocumented act
+            <span class="sev-badge badge-med">Medium</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          The SOP says external auditors are granted temporary read access "by the General Manager upon request." There is no process for how this request is made, how access is granted, how long it lasts, and — critically — how it is revoked. Temporary access that is never revoked is a data security gap.
+        </div>
+        <div class="sop-ref">Quoted from SOP Section 6.2:</div>
+        <div class="sop-quote">"External auditors are granted temporary read access by the General Manager upon request."</div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Add a 3-line sub-process: (1) Auditor submits request in writing to GM specifying purpose and date range needed. (2) GM grants read-only Google Sheet access for a fixed period, not to exceed 30 days. (3) Make sends the GM a reminder 2 days before expiry to revoke access. Log the grant and revocation in the Notes column. This takes 10 minutes to set up and closes a real data governance risk.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION C -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">C</span>
+      <span class="section-title">Information passed informally when it should be recorded</span>
+    </div>
+    <p class="section-desc">Steps where decisions, confirmations, or communications happen verbally, by phone, or outside Make — and are therefore untracked.</p>
+
+    <!-- C1 -->
+    <div class="issue-card sev-high">
+      <div class="issue-header">
+        <div class="issue-marker">C1</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 4 · Step 3d — Unacknowledged notifications</div>
+          <div class="issue-title">
+            Verbal follow-up to unresponsive departments leaves no record
+            <span class="sev-badge badge-high">High</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          When a department fails to acknowledge, the Asst. Manager is expected to follow up informally. But the SOP (as currently written) does not require this to be logged. If Housekeeping verbally confirms to the Asst. Manager in the corridor, that confirmation exists nowhere in the system. In an audit, the booking will appear to have proceeded with an unconfirmed supporting department.
+        </div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Add a mandatory logging step: after any verbal or informal confirmation from a department, the Asst. Manager must enter a note in the Google Sheet within 2 business hours: date, name of person who confirmed, and method (phone/in-person/email). Make should surface a "manual confirmation received" input field on the unacknowledged row, so the record is complete without needing to know where to find the Notes column.</div>
+      </div>
+    </div>
+
+    <!-- C2 -->
+    <div class="issue-card sev-med">
+      <div class="issue-header">
+        <div class="issue-marker">C2</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 3.1 — Raw email redirect</div>
+          <div class="issue-title">
+            Raw emails sent to staff are "redirected" — but the redirect itself is unlogged
+            <span class="sev-badge badge-med">Medium</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          The SOP correctly states that raw emails sent directly to staff are not valid and must be redirected. But it does not say: redirected to whom, how (reply with a form link? forward to reservations@?), and whether the redirect is logged anywhere. A guest who sends a direct email and is redirected verbally or informally has no booking reference and no timestamp — and the hotel has no record of the interaction.
+        </div>
+        <div class="sop-ref">Quoted from SOP Section 3.1:</div>
+        <div class="sop-quote">"Raw emails sent directly to staff are not accepted as valid reservation requests and must be redirected."</div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Define the redirect sub-process: the staff member replies to the raw email using a standard one-paragraph template (stored in Make) that includes the Google Form link and a polite explanation. They BCC reservations@hotel.com on the reply. Make monitors the BCC inbox and logs a "redirect sent" event to the Google Sheet with the guest email, staff name, and timestamp. This takes 5 minutes per incident and produces a complete paper trail.</div>
+      </div>
+    </div>
+
+    <!-- C3 -->
+    <div class="issue-card sev-low">
+      <div class="issue-header">
+        <div class="issue-marker">C3</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 6 — Audit Trail</div>
+          <div class="issue-title">
+            Manual corrections to the Google Sheet: "Notes column" is too vague
+            <span class="sev-badge badge-low">Low</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          The SOP correctly prohibits editing the Google Sheet outside of Make, and requires manual corrections to be logged in a Notes column. But there is no format specified for what a valid note looks like. In practice this produces entries like "fixed" or "corrected by Ana" — which are useless in an audit.
+        </div>
+        <div class="sop-ref">Quoted from SOP Section 6, Audit Note:</div>
+        <div class="sop-quote">"Any manual corrections must be logged in the 'Notes' column with the editor's name, date, and reason for the change."</div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Add a required note format: "[DATE] [FULL NAME] — Changed [FIELD NAME] from '[OLD VALUE]' to '[NEW VALUE]'. Reason: [explanation]." Example: "2026-05-30 Ana Petrova — Changed Discount from '15%' to '10%'. Reason: typo during manual entry; confirmed with Chief of Reservations by email." A one-line format standard eliminates ambiguous notes entirely.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION D -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">D</span>
+      <span class="section-title">What a new team member would not know</span>
+    </div>
+    <p class="section-desc">Implicit knowledge that experienced staff carry in their heads but which the SOP fails to document — onboarding gaps.</p>
+
+    <!-- D1 -->
+    <div class="issue-card sev-med">
+      <div class="issue-header">
+        <div class="issue-marker">D1</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 4 · Step 3a–3e — All approval branches</div>
+          <div class="issue-title">
+            No instruction on how to check room availability before approving
+            <span class="sev-badge badge-med">Medium</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          Step 3a says the Clerk reviews "dates, room availability, and any special requirements" — but the SOP never says how. What system do they check? What does the Clerk do if the property management system (PMS) shows partial availability? What counts as "available enough" to approve? A new Clerk has no idea where to look or what to do with what they find.
+        </div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Add a Section 3.3: "Checking Availability Before Approval." Name the PMS system used, the exact navigation path to the group availability view, and the decision rule (e.g., "approve only if all requested room types are available for the full stay duration; if partial, select RC-02 and check for alternative dates"). This is three sentences and eliminates the most common new-starter mistake.</div>
+      </div>
+    </div>
+
+    <!-- D2 -->
+    <div class="issue-card sev-low">
+      <div class="issue-header">
+        <div class="issue-marker">D2</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 4 · Step 4 — Confirmation template</div>
+          <div class="issue-title">
+            "Total rate" and "deposit deadline" fields: no formula or policy reference
+            <span class="sev-badge badge-low">Low</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          The confirmation template lists {{total_rate}} and {{deposit_deadline}} as fields the Clerk may need to fill manually if Make cannot auto-populate them. But the SOP does not explain how total rate is calculated (nightly rate × nights × rooms, minus discount — or something else?), nor how deposit deadline is determined (14 days before check-in? 30 days?). A new Clerk will guess.
+        </div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Add a reference table at the end of Step 4: "How to calculate manual fields." Two rows: (1) Total rate: [formula or reference to rate card]. (2) Deposit deadline: [hotel policy, e.g., 21 days before check-in for groups of 11+, 14 days for 1–10]. Even if Make auto-fills these in 95% of cases, the Clerk needs to know the rule for the 5% it cannot.</div>
+      </div>
+    </div>
+
+    <!-- D3 -->
+    <div class="issue-card sev-low">
+      <div class="issue-header">
+        <div class="issue-marker">D3</div>
+        <div class="issue-header-content">
+          <div class="issue-location">Section 1.2 — Scope / Section 2 — Roles</div>
+          <div class="issue-title">
+            No glossary: Make, webhook, JSON payload, PMS — undefined for non-technical staff
+            <span class="sev-badge badge-low">Low</span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="issue-finding">
+          The SOP was written with a clear technical understanding of the automation stack. But the people following it — Reservation Clerks, Housekeeping Chiefs, Bar & Restaurant Managers — may have no idea what a webhook is, what Make does, or why they receive a JSON payload. Confusion about these terms leads to staff bypassing the system because they do not understand what it is doing.
+        </div>
+        <div class="fix-label">Specific fix</div>
+        <div class="fix-text">Add a one-page Appendix A: "Key Terms." Six entries are sufficient: Make (the automation platform that connects all the steps in this process), Google Form (the online questionnaire guests use to submit requests), Webhook (an automatic message sent by an external booking tool to Make), Google Sheet (the master log where all decisions are recorded), Booking Reference (a unique ID assigned to each request by Make), and PMS (the hotel's property management system for room availability). Plain English, no jargon in the definitions.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIORITY TABLE -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">↗</span>
+      <span class="section-title">Recommended action order</span>
+    </div>
+    <table class="priority-table">
+      <thead>
+        <tr>
+          <th>Priority</th>
+          <th>Issue</th>
+          <th>Where in SOP</th>
+          <th>Effort</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="sev-badge badge-high">1 — High</span></td>
+          <td>A1 — "Request More Information" path undefined</td>
+          <td class="mono">§4 Step 3 preamble</td>
+          <td>Add Step 3f — 1 page</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-high">2 — High</span></td>
+          <td>B1 — No absence notification protocol for Make routing</td>
+          <td class="mono">§2.1 Cover table</td>
+          <td>Add §2.2 — half page</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-high">3 — High</span></td>
+          <td>A2 — "The approver" ambiguous in 51+ custom proposal</td>
+          <td class="mono">§4 Step 4</td>
+          <td>One sentence edit</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-high">4 — High</span></td>
+          <td>C1 — Verbal department confirmations leave no record</td>
+          <td class="mono">§4 Step 3d</td>
+          <td>Add logging step — 3 lines</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-med">5 — Medium</span></td>
+          <td>D1 — No instruction on how to check room availability</td>
+          <td class="mono">§4 Step 3a–3e</td>
+          <td>Add §3.3 — half page</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-med">6 — Medium</span></td>
+          <td>A3 — SLA breach "Chief notified" — by whom, then what?</td>
+          <td class="mono">§5 SLA table</td>
+          <td>Expand 2 table cells</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-med">7 — Medium</span></td>
+          <td>B2 — Unacknowledged department follow-up is undefined</td>
+          <td class="mono">§4 Step 3d</td>
+          <td>Expand one bullet point</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-med">8 — Medium</span></td>
+          <td>C2 — Raw email redirect is unlogged</td>
+          <td class="mono">§3.1</td>
+          <td>Add redirect sub-process — 3 lines</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-med">9 — Medium</span></td>
+          <td>B3 — Annual review has no trigger mechanism</td>
+          <td class="mono">§7.2</td>
+          <td>One Make automation</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-med">10 — Medium</span></td>
+          <td>B4 — Auditor access grant and revocation undocumented</td>
+          <td class="mono">§6.2</td>
+          <td>Add 3-line sub-process</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-low">11 — Low</span></td>
+          <td>D2 — Total rate and deposit deadline: no formula defined</td>
+          <td class="mono">§4 Step 4</td>
+          <td>Add reference table — 2 rows</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-low">12 — Low</span></td>
+          <td>C3 — Notes column correction format is too vague</td>
+          <td class="mono">§6 Audit note</td>
+          <td>Add format template — 1 line</td>
+        </tr>
+        <tr>
+          <td><span class="sev-badge badge-low">13 — Low</span></td>
+          <td>D3 — No glossary for non-technical staff</td>
+          <td class="mono">New Appendix A</td>
+          <td>Add glossary — 6 entries</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CLOSING NOTE -->
+  <div class="closing-note">
+    <strong>Overall assessment.</strong> SOP-RES-001 v1.0 is structurally sound and significantly better than having no SOP. The core process logic, approval tiers, discount authorities, SLAs, and audit trail are all correctly defined. The 13 issues above are refinements, not rebuilds — none require rethinking the workflow itself. The 4 high-priority items should be resolved before the document is signed off and distributed. Items 5–10 are appropriate for v1.1 within 60 days. Items 11–13 can be addressed at the 12-month review unless a new team member is onboarded before then, in which case prioritise the glossary first.
+  </div>
+
+</div>
+</body>
+</html>

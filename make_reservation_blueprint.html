@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make Automation Blueprint — Hotel Group Reservation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #0d0f12;
+  --bg2: #141720;
+  --bg3: #1c2030;
+  --panel: #1e2235;
+  --border: #2a2f45;
+  --border2: #363d58;
+  --text: #e8eaf0;
+  --text2: #9ba3bc;
+  --text3: #5c647d;
+  --make: #6c47ff;
+  --make2: #8b6fff;
+  --make-glow: rgba(108,71,255,0.15);
+  --green: #2dd4a0;
+  --green2: rgba(45,212,160,0.12);
+  --amber: #f59e0b;
+  --amber2: rgba(245,158,11,0.12);
+  --red: #f43f5e;
+  --red2: rgba(244,63,94,0.10);
+  --blue: #38bdf8;
+  --blue2: rgba(56,189,248,0.10);
+  --purple: #a78bfa;
+  --purple2: rgba(167,139,250,0.10);
+  --coral: #fb7185;
+  --teal: #2dd4bf;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 40px 32px 80px;
+  line-height: 1.6;
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* ── HEADER ── */
+.header {
+  max-width: 1100px;
+  margin: 0 auto 48px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+}
+.header-left {}
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--make2);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 2px;
+  background: var(--make2);
+}
+h1 {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+h1 span { color: var(--make2); }
+.header-desc {
+  font-size: 14px;
+  color: var(--text2);
+  margin-top: 10px;
+  max-width: 560px;
+  line-height: 1.7;
+}
+.header-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: right;
+  padding-top: 4px;
+}
+.meta-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border2);
+  color: var(--text3);
+  letter-spacing: 0.05em;
+}
+.meta-pill.active { border-color: var(--make); color: var(--make2); background: var(--make-glow); }
+
+/* ── SECTION ── */
+.section {
+  max-width: 1100px;
+  margin: 0 auto 56px;
+}
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label .num {
+  font-size: 11px;
+  color: var(--make2);
+  font-weight: 700;
+}
+
+/* ── PIPELINE ── */
+.pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.module {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 0;
+  position: relative;
+}
+
+.module-spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.module-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 2px solid var(--border2);
+  background: var(--bg2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text3);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  transition: all 0.2s;
+}
+.module-dot.trigger { border-color: var(--green); color: var(--green); background: var(--green2); }
+.module-dot.router { border-color: var(--amber); color: var(--amber); background: var(--amber2); }
+.module-dot.action { border-color: var(--make); color: var(--make2); background: var(--make-glow); }
+.module-dot.notify { border-color: var(--blue); color: var(--blue); background: var(--blue2); }
+.module-dot.log { border-color: var(--purple); color: var(--purple); background: var(--purple2); }
+.module-dot.end { border-color: var(--teal); color: var(--teal); background: rgba(45,212,191,0.1); }
+
+.module-line {
+  width: 2px;
+  flex: 1;
+  min-height: 16px;
+  background: var(--border);
+}
+.module-line.dashed {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--border) 0px,
+    var(--border) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.module-content {
+  padding: 0 0 24px 20px;
+}
+
+.module-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.module-card:hover { border-color: var(--border2); }
+
+.module-card.trigger-card { border-color: rgba(45,212,160,0.3); }
+.module-card.router-card { border-color: rgba(245,158,11,0.3); }
+.module-card.action-card { border-color: rgba(108,71,255,0.3); }
+.module-card.notify-card { border-color: rgba(56,189,248,0.3); }
+.module-card.log-card { border-color: rgba(167,139,250,0.3); }
+.module-card.end-card { border-color: rgba(45,212,191,0.3); }
+
+.card-header {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.card-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.type-trigger { background: var(--green2); color: var(--green); border: 1px solid rgba(45,212,160,0.3); }
+.type-router { background: var(--amber2); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+.type-action { background: var(--make-glow); color: var(--make2); border: 1px solid rgba(108,71,255,0.3); }
+.type-notify { background: var(--blue2); color: var(--blue); border: 1px solid rgba(56,189,248,0.3); }
+.type-log { background: var(--purple2); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+.type-end { background: rgba(45,212,191,0.1); color: var(--teal); border: 1px solid rgba(45,212,191,0.3); }
+
+.card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  flex: 1;
+}
+.card-module-ref {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  white-space: nowrap;
+}
+
+.card-body { padding: 16px 18px; }
+
+.card-desc {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+/* field mapping table */
+.fields-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+.fields-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.fields-table th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  text-align: left;
+  padding: 6px 10px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.fields-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--text2);
+  line-height: 1.5;
+}
+.fields-table tr:last-child td { border-bottom: none; }
+.fields-table tr:hover td { background: var(--bg3); }
+.field-key {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+  white-space: nowrap;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--make2);
+}
+.field-note { font-size: 11px; color: var(--text3); }
+
+/* note box */
+.note-box {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.note-box.warn { background: var(--amber2); border: 1px solid rgba(245,158,11,0.25); color: var(--amber); }
+.note-box.info { background: var(--blue2); border: 1px solid rgba(56,189,248,0.2); color: var(--blue); }
+.note-box.tip { background: var(--green2); border: 1px solid rgba(45,212,160,0.2); color: var(--green); }
+.note-box.make { background: var(--make-glow); border: 1px solid rgba(108,71,255,0.25); color: var(--make2); }
+.note-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.note-text { color: inherit; opacity: 0.9; }
+
+/* ── ROUTER BRANCHES ── */
+.router-branches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.branch {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.branch-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.branch-size {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.branch-owner {
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 4px;
+}
+.branch-disc {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+}
+.branch.b1 { border-color: rgba(45,212,160,0.4); }
+.branch.b1 .branch-label, .branch.b1 .branch-size { color: var(--green); }
+.branch.b2 { border-color: rgba(56,189,248,0.4); }
+.branch.b2 .branch-label, .branch.b2 .branch-size { color: var(--blue); }
+.branch.b3 { border-color: rgba(108,71,255,0.4); }
+.branch.b3 .branch-label, .branch.b3 .branch-size { color: var(--make2); }
+.branch.b4 { border-color: rgba(245,158,11,0.4); }
+.branch.b4 .branch-label, .branch.b4 .branch-size { color: var(--amber); }
+.branch.b5 { border-color: rgba(251,113,133,0.4); }
+.branch.b5 .branch-label, .branch.b5 .branch-size { color: var(--coral); }
+
+.branch-notifs {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.notif-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--bg2);
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── SCENARIO FLOW DIAGRAM ── */
+.flow-diagram {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 24px;
+  overflow-x: auto;
+}
+.flow-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 20px;
+}
+
+.flow-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.flow-node {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.flow-node.fn-trigger { background: var(--green2); border-color: rgba(45,212,160,0.4); color: var(--green); }
+.flow-node.fn-router { background: var(--amber2); border-color: rgba(245,158,11,0.4); color: var(--amber); }
+.flow-node.fn-action { background: var(--make-glow); border-color: rgba(108,71,255,0.4); color: var(--make2); }
+.flow-node.fn-notify { background: var(--blue2); border-color: rgba(56,189,248,0.4); color: var(--blue); }
+.flow-node.fn-log { background: var(--purple2); border-color: rgba(167,139,250,0.4); color: var(--purple); }
+.flow-node.fn-end { background: rgba(45,212,191,0.1); border-color: rgba(45,212,191,0.4); color: var(--teal); }
+.flow-arrow {
+  color: var(--text3);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.flow-branch-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  padding: 0 4px;
+}
+.flow-indent { padding-left: 28px; }
+.flow-indent2 { padding-left: 56px; }
+.flow-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 14px 0;
+}
+
+/* ── LEGEND ── */
+.legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text2);
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ── TIPS ── */
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+.tip-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+}
+.tip-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--make2);
+  margin-bottom: 6px;
+}
+.tip-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.tip-body {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.65;
+}
+.tip-body code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  background: var(--bg3);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--green);
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="eyebrow">Make Automation Blueprint</div>
+    <h1>Hotel Group<br><span>Reservation Approval</span></h1>
+    <p class="header-desc">Full Make scenario sequence — module by module, with field mappings — for routing group booking requests from Google Forms or Webhook through to approval confirmation.</p>
+  </div>
+  <div class="header-meta">
+    <div class="meta-pill active">SOP-RES-001 v1.1</div>
+    <div class="meta-pill">Make · Google Forms · Gmail</div>
+    <div class="meta-pill">Google Sheets · Webhooks</div>
+    <div class="meta-pill">5 Branches · 20+ Modules</div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="section">
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Trigger</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Router / Filter</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--make2)"></div>Action (approval request)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Notification</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Logger (Google Sheets)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>Terminal (end of branch)</div>
+  </div>
+</div>
+
+<!-- SECTION 1: SCENARIO OVERVIEW -->
+<div class="section">
+  <div class="section-label"><span class="num">01</span> Scenario overview — full flow at a glance</div>
+  <div class="flow-diagram">
+    <div class="flow-title">// MAKE SCENARIO FLOW — GROUP RESERVATION APPROVAL</div>
+
+    <div class="flow-row">
+      <div class="flow-node fn-trigger">M01 · Google Forms / Webhook Trigger</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-action">M02 · Set Variables</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-log">M03 · Log to Google Sheets (Received)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-router">M04 · Router (guest count)</div>
+    </div>
+
+    <hr class="flow-divider">
+    <div class="flow-row flow-indent"><span class="flow-branch-label">BRANCH A · 1–5</span> <div class="flow-arrow">→</div>
+      <div class="flow-node fn-action">M05a · Email Clerk</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-router">M06a · Approve / Reject / Info</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-log">M07a · Log Decision</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-end">→ M18 Confirm</div>
+    </div>
+
+    <div class="flow-row flow-indent"><span class="flow-branch-label">BRANCH B · 6–10</span> <div class="flow-arrow">→</div>
+      <div class="flow-node fn-action">M05b · Email Chief</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-router">M06b · Approve / Reject / Info</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-log">M07b · Log Decision</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-end">→ M18 Confirm</div>
+    </div>
+
+    <div class="flow-row flow-indent"><span class="flow-branch-label">BRANCH C · 11–30</span> <div class="flow-arrow">→</div>
+      <div class="flow-node fn-action">M05c · Email Chief</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-notify">M08c · Parallel: HK + F&B</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-router">M09c · Both confirmed? + SLA</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-log">M10c · Log</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-end">→ M18</div>
+    </div>
+
+    <div class="flow-row flow-indent"><span class="flow-branch-label">BRANCH D · 31–50</span> <div class="flow-arrow">→</div>
+      <div class="flow-node fn-action">M05d · Email Asst. Mgr.</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-notify">M08d · Notify HK + F&B + Agent</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-router">M09d · ACK check + SLA</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-log">M10d · Log</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-end">→ M18</div>
+    </div>
+
+    <div class="flow-row flow-indent"><span class="flow-branch-label">BRANCH E · 51+</span> <div class="flow-arrow">→</div>
+      <div class="flow-node fn-log">M05e · Queue (Pending)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-action">M06e · Email GM</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-router">M07e · 24hr · Escalate to Asst.Mgr?</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-log">M10e · Log</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-end">→ M18</div>
+    </div>
+
+    <hr class="flow-divider">
+    <div class="flow-row">
+      <div class="flow-node fn-action">M18 · Auto-fill Confirmation Template</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-action">M19 · Clerk Reviews (webhook wait)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-end">M20 · Send from reservations@hotel.com</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-log">M21 · Log Confirmed</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: MODULE SEQUENCE -->
+<div class="section">
+  <div class="section-label"><span class="num">02</span> Module-by-module sequence</div>
+  <div class="pipeline">
+
+    <!-- M01 -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot trigger">M01</div>
+        <div class="module-line"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card trigger-card">
+          <div class="card-header">
+            <span class="card-type type-trigger">Trigger</span>
+            <span class="card-name">Google Forms — Watch Responses / Webhooks — Custom Webhook</span>
+            <span class="card-module-ref mono">Google Forms · Watch Responses</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">Fires instantly when a guest or travel agent submits the group booking form. Use Google Forms module if your form lives in Google Forms. Use the Webhooks module if using Typeform, Jotform, or a custom booking widget — configure it to POST the payload to your Make webhook URL.</div>
+            <div class="fields-label">Key fields to map from this module</div>
+            <table class="fields-table">
+              <thead><tr><th>Make Field</th><th>Maps To</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td class="field-key">Responses[Guest Name]</td><td class="field-val">{{guestName}}</td><td class="field-note">Used in all emails and the Sheet log</td></tr>
+                <tr><td class="field-key">Responses[Contact Email]</td><td class="field-val">{{guestEmail}}</td><td class="field-note">Confirmation and decline emails sent here</td></tr>
+                <tr><td class="field-key">Responses[Number of Guests]</td><td class="field-val">{{guestCount}}</td><td class="field-note">⚑ This is the routing field — must be numeric</td></tr>
+                <tr><td class="field-key">Responses[Check-in Date]</td><td class="field-val">{{checkinDate}}</td><td class="field-note">Format: YYYY-MM-DD for Sheet consistency</td></tr>
+                <tr><td class="field-key">Responses[Check-out Date]</td><td class="field-val">{{checkoutDate}}</td><td class="field-note"></td></tr>
+                <tr><td class="field-key">Responses[Room Type]</td><td class="field-val">{{roomType}}</td><td class="field-note"></td></tr>
+                <tr><td class="field-key">Responses[F&B Required]</td><td class="field-val">{{fbRequired}}</td><td class="field-note">Yes/No — drives HK + F&B notifications</td></tr>
+                <tr><td class="field-key">Responses[Special Requests]</td><td class="field-val">{{specialRequests}}</td><td class="field-note">Free text — included in confirmation template</td></tr>
+                <tr><td class="field-key">Response ID / Timestamp</td><td class="field-val">{{submissionId}}</td><td class="field-note">Used to generate the booking reference</td></tr>
+              </tbody>
+            </table>
+            <div class="note-box tip">
+              <span class="note-icon">✦</span>
+              <span class="note-text">For Typeform/Webhook: use the Webhooks → Custom Webhook module instead. The field names will match your form field IDs — map them to the same variable names above in M02.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M02 -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot action">M02</div>
+        <div class="module-line"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card action-card">
+          <div class="card-header">
+            <span class="card-type type-action">Action</span>
+            <span class="card-name">Tools — Set Multiple Variables</span>
+            <span class="card-module-ref mono">Tools · Set Multiple Variables</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">Normalise and derive all values you'll need downstream in one place. This avoids repeating the same expressions in every branch and makes the scenario easy to maintain.</div>
+            <div class="fields-label">Variables to set</div>
+            <table class="fields-table">
+              <thead><tr><th>Variable Name</th><th>Expression / Value</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td class="field-key">bookingRef</td><td class="field-val">GRP-{{formatDate(now; "YYYYMMDD")}}-{{submissionId}}</td><td class="field-note">Unique booking reference</td></tr>
+                <tr><td class="field-key">guestCount</td><td class="field-val">{{toNumber(M01.guestCount)}}</td><td class="field-note">Cast to number — critical for router</td></tr>
+                <tr><td class="field-key">submittedAt</td><td class="field-val">{{formatDate(now; "YYYY-MM-DD HH:mm")}}</td><td class="field-note">Submission timestamp</td></tr>
+                <tr><td class="field-key">clerkEmail</td><td class="field-val">clerk@hotel.com</td><td class="field-note">Hardcode or pull from a config Sheet</td></tr>
+                <tr><td class="field-key">chiefEmail</td><td class="field-val">chief.reservations@hotel.com</td><td class="field-note"></td></tr>
+                <tr><td class="field-key">asstMgrEmail</td><td class="field-val">asst.manager@hotel.com</td><td class="field-note"></td></tr>
+                <tr><td class="field-key">gmEmail</td><td class="field-val">gm@hotel.com</td><td class="field-note"></td></tr>
+                <tr><td class="field-key">hkEmail</td><td class="field-val">housekeeping@hotel.com</td><td class="field-note"></td></tr>
+                <tr><td class="field-key">fbEmail</td><td class="field-val">restaurant@hotel.com</td><td class="field-note"></td></tr>
+                <tr><td class="field-key">agentEmail</td><td class="field-val">travel.agent@hotel.com</td><td class="field-note"></td></tr>
+                <tr><td class="field-key">approveWebhook</td><td class="field-val">https://hook.make.com/your-approve-hook</td><td class="field-note">One-click approve link base URL</td></tr>
+                <tr><td class="field-key">rejectWebhook</td><td class="field-val">https://hook.make.com/your-reject-hook</td><td class="field-note">One-click reject link base URL</td></tr>
+                <tr><td class="field-key">infoWebhook</td><td class="field-val">https://hook.make.com/your-info-hook</td><td class="field-note">One-click request-info link</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M03 -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot log">M03</div>
+        <div class="module-line"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card log-card">
+          <div class="card-header">
+            <span class="card-type type-log">Logger</span>
+            <span class="card-name">Google Sheets — Add a Row (status: Received)</span>
+            <span class="card-module-ref mono">Google Sheets · Add a Row</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">Write the first log entry the moment Make receives the submission. Every downstream module will update this row by matching on Booking Reference — this is the single source of truth for the audit trail.</div>
+            <div class="fields-label">Column → Value mapping</div>
+            <table class="fields-table">
+              <thead><tr><th>Sheet Column</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td class="field-key">Booking Reference</td><td class="field-val">{{bookingRef}}</td></tr>
+                <tr><td class="field-key">Submitted At</td><td class="field-val">{{submittedAt}}</td></tr>
+                <tr><td class="field-key">Guest Name</td><td class="field-val">{{guestName}}</td></tr>
+                <tr><td class="field-key">Guest Email</td><td class="field-val">{{guestEmail}}</td></tr>
+                <tr><td class="field-key">Guest Count</td><td class="field-val">{{guestCount}}</td></tr>
+                <tr><td class="field-key">Check-in</td><td class="field-val">{{checkinDate}}</td></tr>
+                <tr><td class="field-key">Check-out</td><td class="field-val">{{checkoutDate}}</td></tr>
+                <tr><td class="field-key">Room Type</td><td class="field-val">{{roomType}}</td></tr>
+                <tr><td class="field-key">F&B Required</td><td class="field-val">{{fbRequired}}</td></tr>
+                <tr><td class="field-key">Special Requests</td><td class="field-val">{{specialRequests}}</td></tr>
+                <tr><td class="field-key">Status</td><td class="field-val">Received</td></tr>
+                <tr><td class="field-key">Approval Branch</td><td class="field-val">(set in M04 router)</td></tr>
+                <tr><td class="field-key">Approver</td><td class="field-val">(set per branch)</td></tr>
+                <tr><td class="field-key">Discount Applied</td><td class="field-val">(set on approval)</td></tr>
+                <tr><td class="field-key">Decision</td><td class="field-val">(set on approval)</td></tr>
+                <tr><td class="field-key">Notes</td><td class="field-val">(manual corrections only)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M04 ROUTER -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot router">M04</div>
+        <div class="module-line dashed"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card router-card">
+          <div class="card-header">
+            <span class="card-type type-router">Router</span>
+            <span class="card-name">Router — 5 branches by guest count</span>
+            <span class="card-module-ref mono">Make · Router</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">The Router module splits the scenario into 5 parallel paths. Each branch has a filter condition on <span class="mono" style="color:var(--green);font-size:12px">{{guestCount}}</span>. Make evaluates branches top to bottom — order them from most restrictive to least to avoid overlap.</div>
+            <div class="router-branches">
+              <div class="branch b1">
+                <div class="branch-label">Branch A</div>
+                <div class="branch-size">1–5</div>
+                <div class="branch-owner">Reservation Clerk</div>
+                <div class="branch-disc">≤ 5% discount</div>
+                <div class="branch-notifs"><span class="notif-tag">filter: count ≤ 5</span></div>
+              </div>
+              <div class="branch b2">
+                <div class="branch-label">Branch B</div>
+                <div class="branch-size">6–10</div>
+                <div class="branch-owner">Chief of Reservations</div>
+                <div class="branch-disc">≤ 10% discount</div>
+                <div class="branch-notifs"><span class="notif-tag">filter: count ≤ 10</span></div>
+              </div>
+              <div class="branch b3">
+                <div class="branch-label">Branch C</div>
+                <div class="branch-size">11–30</div>
+                <div class="branch-owner">Chief of Reservations</div>
+                <div class="branch-disc">≤ 20% + HK + F&B</div>
+                <div class="branch-notifs"><span class="notif-tag">filter: count ≤ 30</span><span class="notif-tag">+ HK confirm</span><span class="notif-tag">+ F&B confirm</span></div>
+              </div>
+              <div class="branch b4">
+                <div class="branch-label">Branch D</div>
+                <div class="branch-size">31–50</div>
+                <div class="branch-owner">Asst. Hotel Manager</div>
+                <div class="branch-disc">≤ 25% + 3 notified</div>
+                <div class="branch-notifs"><span class="notif-tag">filter: count ≤ 50</span><span class="notif-tag">+ HK notify</span><span class="notif-tag">+ F&B notify</span><span class="notif-tag">+ Agent notify</span></div>
+              </div>
+              <div class="branch b5">
+                <div class="branch-label">Branch E</div>
+                <div class="branch-size">51+</div>
+                <div class="branch-owner">General Manager</div>
+                <div class="branch-disc">≤ 30% · 24hr SLA</div>
+                <div class="branch-notifs"><span class="notif-tag">filter: count > 50</span><span class="notif-tag">pending queue</span><span class="notif-tag">GM → escalate</span></div>
+              </div>
+            </div>
+            <div class="note-box warn" style="margin-top:14px">
+              <span class="note-icon">⚠</span>
+              <span class="note-text"><strong>Router filter order matters.</strong> Set Branch A filter as <code>guestCount ≤ 5</code>, Branch B as <code>guestCount ≤ 10</code>, etc. Make stops at the first matching branch — so put the smallest range first. Do NOT use "greater than" on upper bounds; rely on order.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M05a–M05e APPROVAL EMAILS -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot action">M05</div>
+        <div class="module-line"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card action-card">
+          <div class="card-header">
+            <span class="card-type type-action">Action × 5</span>
+            <span class="card-name">Gmail — Send an Email (approval request to designated approver)</span>
+            <span class="card-module-ref mono">Gmail · Send Email</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">One Send Email module per branch (M05a through M05e). Each sends the full booking brief to the designated approver with three action buttons embedded as links: <strong>Approve</strong>, <strong>Reject</strong>, and <strong>Request Info</strong>. These buttons are Make webhook URLs with the booking reference appended as a query parameter.</div>
+            <div class="fields-label">Field mapping — identical structure for all 5 branches (change To: address per branch)</div>
+            <table class="fields-table">
+              <thead><tr><th>Field</th><th>Branch A (Clerk)</th><th>Branch B/C (Chief)</th><th>Branch D (Asst. Mgr)</th><th>Branch E (GM)</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="field-key">To:</td>
+                  <td class="field-val">{{clerkEmail}}</td>
+                  <td class="field-val">{{chiefEmail}}</td>
+                  <td class="field-val">{{asstMgrEmail}}</td>
+                  <td class="field-val">{{gmEmail}}</td>
+                </tr>
+                <tr>
+                  <td class="field-key">From:</td>
+                  <td class="field-val" colspan="4">reservations@hotel.com</td>
+                </tr>
+                <tr>
+                  <td class="field-key">Subject:</td>
+                  <td class="field-val" colspan="4">[Action Required] Group Booking — {{bookingRef}} — {{guestCount}} guests</td>
+                </tr>
+                <tr>
+                  <td class="field-key">Max Discount:</td>
+                  <td class="field-val">5%</td>
+                  <td class="field-val">10% / 20%</td>
+                  <td class="field-val">25%</td>
+                  <td class="field-val">30%</td>
+                </tr>
+                <tr>
+                  <td class="field-key">Approve Link:</td>
+                  <td class="field-val" colspan="4">{{approveWebhook}}?ref={{bookingRef}}&amp;approver={{approverName}}</td>
+                </tr>
+                <tr>
+                  <td class="field-key">Reject Link:</td>
+                  <td class="field-val" colspan="4">{{rejectWebhook}}?ref={{bookingRef}}&amp;approver={{approverName}}</td>
+                </tr>
+                <tr>
+                  <td class="field-key">Info Link:</td>
+                  <td class="field-val" colspan="4">{{infoWebhook}}?ref={{bookingRef}}&amp;approver={{approverName}}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="note-box make" style="margin-top:12px">
+              <span class="note-icon">◈</span>
+              <span class="note-text">Email body should include: booking reference, guest name, guest count, dates, room type, F&B required, special requests, max discount allowed for this branch, and the three action links styled as buttons. Use Make's HTML email body field.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M06 WEBHOOK WAIT -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot router">M06</div>
+        <div class="module-line"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card router-card">
+          <div class="card-header">
+            <span class="card-type type-router">Wait / Router</span>
+            <span class="card-name">Webhooks — Custom Webhook (catches approver click) + Router</span>
+            <span class="card-module-ref mono">Webhooks · Custom Webhook</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">This is a <strong>separate Make scenario</strong> triggered when the approver clicks Approve, Reject, or Request Info in their email. It receives the booking reference and decision as query parameters, then routes to the correct outcome path. You need three webhook endpoints: one for each button type.</div>
+            <div class="fields-label">Incoming webhook payload fields</div>
+            <table class="fields-table">
+              <thead><tr><th>Parameter</th><th>Value</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td class="field-key">ref</td><td class="field-val">GRP-20260530-001</td><td class="field-note">Booking reference — used to find the Sheet row</td></tr>
+                <tr><td class="field-key">approver</td><td class="field-val">clerk / chief / asst / gm</td><td class="field-note">Identifies who clicked</td></tr>
+                <tr><td class="field-key">decision</td><td class="field-val">approve / reject / info</td><td class="field-note">Set by which webhook URL was called</td></tr>
+                <tr><td class="field-key">discount</td><td class="field-val">0–30</td><td class="field-note">Approver enters this in a follow-up form if approving</td></tr>
+                <tr><td class="field-key">reason_code</td><td class="field-val">RC-01 through RC-05</td><td class="field-note">Required if decision = reject</td></tr>
+                <tr><td class="field-key">info_question</td><td class="field-val">free text</td><td class="field-note">Required if decision = info</td></tr>
+              </tbody>
+            </table>
+            <div class="note-box info">
+              <span class="note-icon">ℹ</span>
+              <span class="note-text">When the approver clicks Approve, redirect them to a brief 3-field form (Make form or Typeform) to enter: discount %, any notes, and confirm. This avoids exposing discount in the URL and gives you a clean structured input.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M08c PARALLEL NOTIFICATIONS 11-30 -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot notify">M08c</div>
+        <div class="module-line"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card notify-card">
+          <div class="card-header">
+            <span class="card-type type-notify">Notification</span>
+            <span class="card-name">Branch C only — Gmail × 2 (parallel: HK + F&B confirmation requests)</span>
+            <span class="card-module-ref mono">Gmail · Send Email × 2</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">After the Chief of Reservations gives conditional approval, Make sends simultaneous confirmation requests to Housekeeping and Bar & Restaurant. Each email contains a one-click <strong>Confirm</strong> button (webhook link). Make then waits up to 4 business hours for both to respond.</div>
+            <div class="fields-label">Field mapping — send to both simultaneously using two Send Email modules</div>
+            <table class="fields-table">
+              <thead><tr><th>Field</th><th>HK Email</th><th>F&B Email</th></tr></thead>
+              <tbody>
+                <tr><td class="field-key">To:</td><td class="field-val">{{hkEmail}}</td><td class="field-val">{{fbEmail}}</td></tr>
+                <tr><td class="field-key">Subject:</td><td class="field-val" colspan="2">[Confirmation Required] Group of {{guestCount}} — {{checkinDate}} to {{checkoutDate}} — {{bookingRef}}</td></tr>
+                <tr><td class="field-key">Body includes:</td><td class="field-val">Guest count, dates, room count, special requests + <strong>Confirm Rooms Ready</strong> button</td><td class="field-val">Guest count, dates, F&B notes, special requests + <strong>Confirm F&B Ready</strong> button</td></tr>
+                <tr><td class="field-key">Confirm Link:</td><td class="field-val">{{confirmWebhook}}?ref={{bookingRef}}&dept=hk</td><td class="field-val">{{confirmWebhook}}?ref={{bookingRef}}&dept=fb</td></tr>
+                <tr><td class="field-key">SLA note:</td><td class="field-val" colspan="2">Please respond within 4 business hours. A reminder will be sent if no response is received.</td></tr>
+              </tbody>
+            </table>
+            <div class="note-box warn">
+              <span class="note-icon">⚠</span>
+              <span class="note-text"><strong>SLA enforcement:</strong> Use Make's <code>Sleep</code> module set to 4 business hours, then check Google Sheet for HK and F&B confirmation status. If either column is still blank, trigger the reminder email. If still blank after reminder, alert the Chief of Reservations via a separate Gmail module.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M08d NOTIFY 3 PARTIES 31-50 -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot notify">M08d</div>
+        <div class="module-line"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card notify-card">
+          <div class="card-header">
+            <span class="card-type type-notify">Notification</span>
+            <span class="card-name">Branch D only — Gmail × 3 (HK + F&B + Travel Agent — informational with ACK)</span>
+            <span class="card-module-ref mono">Gmail · Send Email × 3</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">After the Assistant Hotel Manager approves, Make notifies all three parties simultaneously. Unlike Branch C, these are informational only — the booking proceeds regardless. Each email has a one-click <strong>Noted</strong> button whose click is logged to the Sheet with a timestamp. The approval does not wait on these.</div>
+            <div class="fields-label">Field mapping</div>
+            <table class="fields-table">
+              <thead><tr><th>Field</th><th>Housekeeping</th><th>Bar & Restaurant</th><th>Travel Agent</th></tr></thead>
+              <tbody>
+                <tr><td class="field-key">To:</td><td class="field-val">{{hkEmail}}</td><td class="field-val">{{fbEmail}}</td><td class="field-val">{{agentEmail}}</td></tr>
+                <tr><td class="field-key">Button:</td><td class="field-val">Noted</td><td class="field-val">Noted</td><td class="field-val">Noted</td></tr>
+                <tr><td class="field-key">Noted Link:</td><td class="field-val">{{ackWebhook}}?ref={{bookingRef}}&dept=hk</td><td class="field-val">{{ackWebhook}}?ref={{bookingRef}}&dept=fb</td><td class="field-val">{{ackWebhook}}?ref={{bookingRef}}&dept=agent</td></tr>
+                <tr><td class="field-key">SLA:</td><td class="field-val" colspan="3">4 business hours — reminder sent to non-responders. If still no ACK, logged as unacknowledged and booking proceeds.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M05e BRANCH E -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot log">M05e</div>
+        <div class="module-line"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card log-card">
+          <div class="card-header">
+            <span class="card-type type-log">Logger</span>
+            <span class="card-name">Branch E only — Google Sheets: update status to "Pending GM Review"</span>
+            <span class="card-module-ref mono">Google Sheets · Update a Row</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">Before emailing the GM, update the Sheet row to flag this as a large group request in the pending queue. This means the 08:00 daily digest will surface it immediately if the GM has not yet acted.</div>
+            <div class="fields-label">Update fields</div>
+            <table class="fields-table">
+              <thead><tr><th>Column</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td class="field-key">Status</td><td class="field-val">Pending GM Review</td></tr>
+                <tr><td class="field-key">Approval Branch</td><td class="field-val">E — 51+</td></tr>
+                <tr><td class="field-key">Approver</td><td class="field-val">General Manager</td></tr>
+              </tbody>
+            </table>
+            <div class="note-box warn">
+              <span class="note-icon">⚠</span>
+              <span class="note-text"><strong>24-hour escalation:</strong> After sending to GM (M06e), use a <code>Sleep</code> module for 24 hours, then check whether the Sheet row Decision column is still blank. If blank → send escalation email to Asst. Hotel Manager and update Approver column to "Asst. Hotel Manager (escalated from GM)".</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M18 CONFIRMATION TEMPLATE -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot action">M18</div>
+        <div class="module-line"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card action-card">
+          <div class="card-header">
+            <span class="card-type type-action">Action</span>
+            <span class="card-name">Tools — Set Variables (auto-fill confirmation template)</span>
+            <span class="card-module-ref mono">Tools · Set Variables + Gmail Draft</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">All approved branches converge here. Make pulls the approved discount from the webhook payload and the original form data from the Sheet, then assembles the confirmation email as a Gmail draft. The Clerk receives a notification to review and send.</div>
+            <div class="fields-label">Template merge fields</div>
+            <table class="fields-table">
+              <thead><tr><th>Template Field</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr><td class="field-key">{{guestName}}</td><td class="field-val">M01 / Google Sheet lookup by bookingRef</td></tr>
+                <tr><td class="field-key">{{checkinDate}} / {{checkoutDate}}</td><td class="field-val">M01 / Sheet</td></tr>
+                <tr><td class="field-key">{{guestCount}}</td><td class="field-val">M02 variable</td></tr>
+                <tr><td class="field-key">{{roomType}}</td><td class="field-val">M01 / Sheet</td></tr>
+                <tr><td class="field-key">{{discountApplied}}</td><td class="field-val">M06 webhook payload (approver entered)</td></tr>
+                <tr><td class="field-key">{{totalRate}}</td><td class="field-val">Calculated: nightly rate × nights × rooms × (1 - discount)</td></tr>
+                <tr><td class="field-key">{{depositDeadline}}</td><td class="field-val">formatDate(addDays(checkinDate; -21); "DD MMM YYYY")</td></tr>
+                <tr><td class="field-key">{{cancellationPolicy}}</td><td class="field-val">Hardcoded from hotel policy text</td></tr>
+                <tr><td class="field-key">{{specialRequests}}</td><td class="field-val">M01 / Sheet</td></tr>
+                <tr><td class="field-key">{{bookingRef}}</td><td class="field-val">M02 variable</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M20 SEND -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot end">M20</div>
+        <div class="module-line"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card end-card">
+          <div class="card-header">
+            <span class="card-type type-end">Terminal</span>
+            <span class="card-name">Gmail — Send Email (confirmation to guest from reservations@hotel.com)</span>
+            <span class="card-module-ref mono">Gmail · Send Email</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">After the Clerk approves the draft (via their own webhook click), Make sends the final confirmation email. For 51+ guest bookings, the Clerk attaches a custom proposal PDF instead of using the standard template body.</div>
+            <div class="fields-label">Field mapping</div>
+            <table class="fields-table">
+              <thead><tr><th>Field</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td class="field-key">To:</td><td class="field-val">{{guestEmail}}</td></tr>
+                <tr><td class="field-key">From:</td><td class="field-val">reservations@hotel.com</td></tr>
+                <tr><td class="field-key">Subject:</td><td class="field-val">Booking Confirmed — {{bookingRef}} — {{guestName}}</td></tr>
+                <tr><td class="field-key">Body:</td><td class="field-val">Assembled template from M18</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M21 FINAL LOG -->
+    <div class="module">
+      <div class="module-spine">
+        <div class="module-dot log">M21</div>
+        <div class="module-line" style="opacity:0"></div>
+      </div>
+      <div class="module-content">
+        <div class="module-card log-card">
+          <div class="card-header">
+            <span class="card-type type-log">Logger</span>
+            <span class="card-name">Google Sheets — Update Row (final status: Confirmed or Rejected)</span>
+            <span class="card-module-ref mono">Google Sheets · Update a Row</span>
+          </div>
+          <div class="card-body">
+            <div class="card-desc">The final module in every path — approval or rejection — updates the master Sheet row. Match the row using the Booking Reference column. This closes the audit trail for the request.</div>
+            <div class="fields-label">Update fields</div>
+            <table class="fields-table">
+              <thead><tr><th>Column</th><th>Value (Approval path)</th><th>Value (Rejection path)</th></tr></thead>
+              <tbody>
+                <tr><td class="field-key">Status</td><td class="field-val">Confirmed</td><td class="field-val">Rejected</td></tr>
+                <tr><td class="field-key">Decision</td><td class="field-val">Approved</td><td class="field-val">Rejected</td></tr>
+                <tr><td class="field-key">Discount Applied</td><td class="field-val">{{discountApplied}}%</td><td class="field-val">N/A</td></tr>
+                <tr><td class="field-key">Reason Code</td><td class="field-val">N/A</td><td class="field-val">{{reasonCode}}</td></tr>
+                <tr><td class="field-key">Confirmation Sent At</td><td class="field-val">{{formatDate(now; "YYYY-MM-DD HH:mm")}}</td><td class="field-val">N/A</td></tr>
+                <tr><td class="field-key">Decline Sent At</td><td class="field-val">N/A</td><td class="field-val">{{formatDate(now; "YYYY-MM-DD HH:mm")}}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SECTION 3: IMPLEMENTATION TIPS -->
+<div class="section">
+  <div class="section-label"><span class="num">03</span> Build notes for your Make account</div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-num">TIP 01</div>
+      <div class="tip-title">Build as two scenarios, not one</div>
+      <div class="tip-body">Scenario 1 handles intake to routing (M01–M05). Scenario 2 handles approval decisions (M06 onward). This way, the approval webhook doesn't depend on the intake scenario being active — they run independently and both stay lean.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">TIP 02</div>
+      <div class="tip-title">Store role emails in a config Sheet tab</div>
+      <div class="tip-body">Instead of hardcoding <code>chief@hotel.com</code> in M02, read it from a "Config" tab in your Google Sheet. One row per role. When a staff member changes, you update one cell — no need to edit the Make scenario at all.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">TIP 03</div>
+      <div class="tip-title">Use Sleep modules carefully</div>
+      <div class="tip-body">Make's <code>Sleep</code> module pauses the scenario execution. For 4-hour SLAs this is fine. For 24-hour GM waits, consider a scheduled scenario that runs every hour and checks the Sheet for rows in "Pending GM Review" status older than 24 hours — more reliable than a long Sleep.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">TIP 04</div>
+      <div class="tip-title">Test each branch in isolation first</div>
+      <div class="tip-body">Submit a test form response with <code>guestCount = 3</code> and trace the full Branch A flow before building Branch B. Use Make's execution history to verify every module output. Only move to the next branch when Branch A is confirmed end-to-end.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">TIP 05</div>
+      <div class="tip-title">Error handling — add an error route</div>
+      <div class="tip-body">On every Gmail and Google Sheets module, enable the error handler (right-click → Add error handler). Route errors to a Gmail module that alerts the Chief of Reservations: "Make automation failed on booking {{bookingRef}} — manual action required." This prevents silent failures.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">TIP 06</div>
+      <div class="tip-title">Instant vs scheduled triggers</div>
+      <div class="tip-body">Google Forms Watch Responses runs on a schedule (minimum every 15 minutes on free Make plans). For instant triggering, use Typeform + Webhooks module — it fires the second the form is submitted, with no polling delay. Worth the switch if response time matters.</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
